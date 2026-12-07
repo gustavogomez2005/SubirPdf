@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import fs from 'fs/promises';
 import path from 'path';
@@ -6,6 +7,9 @@ import { upload } from './Subir/uploadConfig.js';
 import cors from 'cors';
 
 const app = express();
+const PORT = process.env.PORT || 3000
+const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
+
 app.use(express.json());
 app.use('/uploads', express.static('uploads'));
 app.use(cors());
@@ -31,7 +35,7 @@ app.post('/api/subir-pdf', upload.single('archivoPdf'), async (req, res) => {
       mensaje: 'PDF subido y registrado con éxito',
       id: result.insertId,
       archivo: originalname,
-      url: `http://localhost:3000/${filePath.replace(/\\/g, '/')}`
+      url: `${BASE_URL}/${filePath.replace(/\\/g, '/')}`
     });
   } catch (error) {
     console.error(error);
@@ -57,7 +61,8 @@ app.get('/api/documentos', async (req, res) => {
     // Formateamos la respuesta para incluir la URL completa lista para usar en el frontend
     const documentos = rows.map((doc) => ({
       ...doc,
-      url: `http://localhost:3000/${doc.ruta_archivo.replace(/\\/g, '/')}`
+      url: `${BASE_URL}/${doc.ruta_archivo.replace(/\\/g, '/')}`
+     // url: `http://localhost:3000/${doc.ruta_archivo.replace(/\\/g, '/')}`
     }));
 
     res.json(documentos);
@@ -102,6 +107,7 @@ app.delete('/api/documentos/:id', async (req, res) => {
   }
 });
 
-app.listen(3000, () => {
-  console.log('Servidor corriendo en http://localhost:3000');
+
+app.listen(PORT, () => {
+  console.log(`Servidor corriendo en ${BASE_URL}`);
 });
