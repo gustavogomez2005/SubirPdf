@@ -43,14 +43,6 @@ app.post('/api/subir-pdf', upload.single('archivoPdf'), async (req, res) => {
   }
 });
 
-// Middleware para capturar errores de Multer (ej. archivo muy pesado o no es PDF)
-app.use((err, req, res, next) => {
-  if (err) {
-    return res.status(400).json({ error: err.message });
-  }
-  next();
-});
-
 // 1. LISTAR TODOS LOS PDFs (GET)
 app.get('/api/documentos', async (req, res) => {
   try {
@@ -107,6 +99,14 @@ app.delete('/api/documentos/:id', async (req, res) => {
   }
 });
 
+
+// Middleware para capturar errores de Multer (ej. archivo muy pesado o no es PDF)
+app.use((err, req, res, next) => {
+  if (err) {
+    return res.status(400).json({ error: err.message });
+  }
+  next();
+});
 
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en ${BASE_URL}`);
